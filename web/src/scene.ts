@@ -106,6 +106,12 @@ export class Scene {
     plate.rotation.z = Math.PI / 2;
     plate.position.set(0.15, 0.37, 0);
     this.socket.add(post, this.ring, plate);
+    for (const z of [-0.045, 0.045]) {
+      const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.003, 20), new THREE.MeshBasicMaterial({ color: 0x020306 }));
+      hole.rotation.z = Math.PI / 2;
+      hole.position.set(0.161, 0.37, z);
+      this.socket.add(hole);
+    }
     this.room.add(this.socket);
     // the plug
     const head = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.085, 0.17, 32), pale);

@@ -105,9 +105,25 @@ p.key(0x1c);
 await sleep(300);
 must(!(await page()).ringing, "and stops");
 
-// pages
+// a page for a moment: whoever made it knows its number and when that was
+const heard = p.lines.length;
+p.tell("new");
+await sleep(400);
+const borrowed = /canvas: page (\d+ \d+)/.exec(p.lines.slice(heard).join("\n"))[1];
+p.tell("new");
+await sleep(300);
+await p.type("only for a moment");
+await sleep(300);
+p.tell(`throw ${borrowed.split(" ")[0]} 12345`);
+p.tell("throw 1 1");
+await sleep(500);
+must((await page()).pages === 4, "a page isn't thrown away by mistake");
+p.tell(`throw ${borrowed}`);
+await sleep(700);
 now = await page();
-must(now.pages === 3, "three pages");
+must(now.pages === 3 && now.text.startsWith("tea"), "a borrowed page is given back, and the one before it returns");
+
+// pages
 p.tell("pages");
 await sleep(1500);
 await p.type("world");

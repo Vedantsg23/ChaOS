@@ -54,6 +54,18 @@ static void sparks_from_change(int most) {
 static struct bell { struct sheet *sheet; u32 when; char text[72]; } bells[24];
 static int bell_count, ringing = -1;
 static float ringing_since;
+static u32 tone;
+
+static void tone_now(u32 hertz) { if (hertz != tone) ask(CALL_TONE, tone = hertz, 0, 0, 0); }
+
+static void bells_forget(struct sheet *s, u32 when) {    // when 0: all of this page
+  for (int k = 0; k < bell_count; k++) {
+    if (bells[k].sheet != s || (when && bells[k].when != when)) continue;
+    if (ringing == k) ringing = -1, tone_now(0);
+    else if (ringing == bell_count - 1) ringing = k;     // the last one moves to this place
+    bells[k--] = bells[--bell_count];
+  }
+}
 
 static void bells_of(struct sheet *s) {
   int *list, n = paper_chain(s, s->steps - 1, &list);
@@ -68,31 +80,28 @@ static void bells_of(struct sheet *s) {
       int k = min(q->size - 4, sizeof b->text - 1);
       *b = (struct bell){ s, when, "" };
       memcpy(b->text, d + 4, k), b->text[k] = 0;
-    } else for (int k = 0; k < bell_count; k++)
-      if (bells[k].sheet == s && bells[k].when == when) bells[k] = bells[--bell_count], k--;
+    } else bells_forget(s, when);
   }
 }
 
 static void bell_quiet(void) {
-  ask(CALL_TONE, 0, 0, 0, 0);
+  tone_now(0);
   if (ringing < 0) return;
-  int now = paper.sheet == bells[ringing].sheet && paper.at == paper.sheet->steps - 1;
-  record(bells[ringing].sheet, DID_RUNG, 0, &bells[ringing].when, 4);
+  struct bell b = bells[ringing];
+  int now = paper.sheet == b.sheet && paper.at == paper.sheet->steps - 1;
+  record(b.sheet, DID_RUNG, 0, &b.when, 4);
   if (now) paper.at++;
-  bells[ringing] = bells[--bell_count];
-  ringing = -1;
+  bells_forget(b.sheet, b.when);
 }
 
 static void bell_tick(void) {
-  static u32 tone;
   u32 wall = now_wall();
   for (int i = 0; i < bell_count && ringing < 0; i++)
     if (bells[i].when <= wall) ringing = i, ringing_since = now_s;
   if (ringing < 0) return;
   float t = now_s - ringing_since;
   int part = (int)(t * 8) % 12;
-  u32 hertz = t < 60 && part < 6 ? (part & 1 ? 1568 : 2093) : 0;
-  if (hertz != tone) ask(CALL_TONE, tone = hertz, 0, 0, 0);
+  tone_now(t < 60 && part < 6 ? (part & 1 ? 1568 : 2093) : 0);
 }
 
 // ---- helpers
@@ -585,7 +594,7 @@ static void page_throw(int i) {
   struct sheet *s = sheets[i];
   struct area a = far_place(s);
   if (!calm) for (int k = 0; k < 500; k++) spark_burst(a.x0 + chance() * (a.x1 - a.x0), a.y0 + chance() * (a.y1 - a.y0), 1, 160 * on.u, k & 1 ? hue_colour[COOL] : hue_colour[GOLD]);
-  for (int k = 0; k < bell_count; k++) if (bells[k].sheet == s) bells[k] = bells[--bell_count], k--;
+  bells_forget(s, 0);
   int here = paper.sheet == s;
   if (here) paper_close(&paper);
   sheet_throw(s);
@@ -596,6 +605,22 @@ static void page_throw(int i) {
   }
   far_enter();
   zoom.since = -9;
+}
+
+static void page_throw_by(int slot, u32 made) {          // both have to be right, because a slot is used again
+  struct sheet *s = NULL, *next = NULL;
+  for (int i = 0; i < sheet_count; i++) if (sheets[i]->slot == slot && sheets[i]->made == made) s = sheets[i];
+  if (!s) return;
+  if (scene == FAR_AWAY) page_go(paper.sheet);
+  bells_forget(s, 0);
+  int here = paper.sheet == s;
+  if (here) page_leave(), paper_close(&paper);
+  sheet_throw(s);
+  if (!here) return;
+  for (int i = 0; i < sheet_count; i++) if (!next || sheets[i]->touched >= next->touched) next = sheets[i];
+  if (!next) next = sheet_new(on.w / on.u, on.h / on.u);
+  if (scene == BEGINNING) paper_open(&paper, next, on.w, on.h), caret_home();
+  else page_go(next);
 }
 
 // ---- pressing things
@@ -715,7 +740,15 @@ static void told(const char *line) {                     // from the website, ov
   if (!strncmp(line, "calm ", 5)) calm = line[5] == '1';
   else if (!strncmp(line, "hue ", 4)) hue = clamp(line[4] - '0', 0, 3), rubbing = 0, panel_old = 1;
   else if (!strncmp(line, "size ", 5)) big = line[5] == '1', panel_old = 1;
-  else if (!strcmp(line, "new")) { if (scene != BEGINNING) page_new(); }
+  else if (!strcmp(line, "new")) {
+    if (scene != BEGINNING) page_new();
+    if (paper.sheet && !paper.sheet->steps) say("page %d %u", paper.sheet->slot, paper.sheet->made);
+  }
+  else if (!strncmp(line, "throw ", 6)) {                // its slot, and when it was made
+    u32 v[2] = { 0, 0 };
+    for (int k = 0, i = 6; line[i] && k < 2; i++) { if (line[i] == ' ') k++; else v[k] = v[k] * 10 + line[i] - '0'; }
+    page_throw_by(v[0], v[1]);
+  }
   else if (!strcmp(line, "pages")) { if (scene == WRITING) go_far(); }
   else if (!strcmp(line, "back")) { if (scene == FAR_AWAY) page_go(paper.sheet); }
   else if (!strcmp(line, "skip")) beginning_since = -100;

@@ -195,6 +195,20 @@ async function make_sure_it_runs() {
 
 // ---- watching it work
 
+// Pages that this website writes are only borrowed. They're gone when you come back to the top.
+let borrowed: string[] = [];
+try { borrowed = JSON.parse(localStorage.getItem("borrowed") ?? "[]"); } catch { /* no memory here, then */ }
+function borrow(...pages: string[]) {
+  borrowed.push(...pages);
+  try { localStorage.setItem("borrowed", JSON.stringify(borrowed)); } catch { /* the same */ }
+}
+function give_back() {
+  for (const page of borrowed.splice(0)) machine.tell(`throw ${page}`);
+  borrow();
+}
+machine.onpage = (page) => (borrow(page), here === "top" && give_back());
+machine.onready = () => here === "top" && give_back();
+
 let demo = 0;
 async function fresh_page(hue = 0) {
   const mine = ++demo;
@@ -202,6 +216,7 @@ async function fresh_page(hue = 0) {
   if (!(await make_sure_it_runs())) return 0;
   machine.tell("skip");
   await sleep(150);
+  give_back();
   machine.tell("new");
   machine.tell(`hue ${hue}`);
   machine.tell("size 1");
@@ -262,7 +277,16 @@ let arrived = 0;
 function arrive(id: string) {
   const mine = ++arrived;
   machine.tell(id === "inside" ? "watch 1" : "watch 0");
-  if (id === "top") return;
+  if (id === "top") {
+    demo++;
+    machine.stop_writing();
+    void make_sure_it_runs().then(() => {
+      if (mine !== arrived) return;
+      give_back();
+      machine.tell("hue 0");
+    });
+    return;
+  }
   window.setTimeout(async () => {
     if (mine !== arrived) return;
     if (id === "what" || id === "pc" || id === "why") return;

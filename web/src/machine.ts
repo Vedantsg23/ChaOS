@@ -19,6 +19,7 @@ export class Machine {
   ready = false;
   inside: Inside | null = null;
   onready: () => void = () => {};
+  onpage: (page: string) => void = () => {}; // the page that "new" made: its number, and when that was
   private vm: any = null;
   private line = "";
   private programs: Program[] = [];
@@ -70,6 +71,8 @@ export class Machine {
         this.ready = true;
         this.onready();
       }
+      const made = /canvas: page (\d+ \d+)/.exec(line);
+      if (made) this.onpage(made[1]);
       if (!line.startsWith("[") || line.includes("PANIC")) console.info(line);
     }
   }
