@@ -1,6 +1,6 @@
 # ChaOS
 
-**An operating system for people who have never used a computer.** It has its own kernel, and it starts right in your browser: **[chaos-os.vercel.app](https://chaos-os.vercel.app)**
+**An operating system for people who have never used a computer.** It has its own kernel, and it starts right in your browser: **[trychaos.vercel.app](https://trychaos.vercel.app)**
 
 ![A page in ChaOS: you write with warm light, the computer answers in cool light](web/public/og.png)
 
@@ -17,8 +17,8 @@ There are no files, no folders, no windows, no icons, no double-click and no Sav
 
 ## Try it
 
-- **In the browser:** open [chaos-os.vercel.app](https://chaos-os.vercel.app). It isn't a picture of an operating system. The page contains a PC emulator ([v86](https://github.com/copy/v86)), and the real kernel runs on it.
-- **On your computer:** download [chaos.zip](https://chaos-os.vercel.app/chaos.zip), unpack it, and run `qemu-system-i386 -m 128 -drive file=chaos.img,format=raw`
+- **In the browser:** open [trychaos.vercel.app](https://trychaos.vercel.app). It isn't a picture of an operating system. The page contains a PC emulator ([v86](https://github.com/copy/v86)), and the real kernel runs on it.
+- **On your computer:** download [chaos.zip](https://trychaos.vercel.app/chaos.zip), unpack it, and run `qemu-system-i386 -m 128 -drive file=chaos.img,format=raw`
 - **On a real PC:** write `chaos.img` to an empty pen drive and start from it. It starts the classic BIOS way ("legacy boot").
 
 ## How it works

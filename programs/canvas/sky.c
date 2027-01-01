@@ -113,34 +113,38 @@ void sky_light(float at, float strength) {
   int top = (int)(on.horizon - 190 * on.u);
   memcpy(sky.px, night.px, on.w * on.h * 4);
   // How the air glows at every height, and how much of it each column gets from the sun.
-  static u32 blue[256], red[256];
-  for (int i = 0; i < 256; i++) {
-    float a = i * 0.8f;
-    float line = expf(-a / 1.6f), low = expf(-a / 7.5f), high = expf(-a / 30), end = smooth(200, 110, a);
-    blue[i] = RGB((int)((165 * line + 52 * low + 11 * high) * end), (int)((205 * line + 122 * low + 42 * high) * end), (int)((235 * line + 215 * low + 104 * high) * end));
-    red[i] = RGB((int)((235 * line + 205 * low + 92 * high) * end), (int)((150 * line + 104 * low + 34 * high) * end), (int)((70 * line + 40 * low + 12 * high) * end));
+  static i32 blue[1024][3], red[1024][3];
+  for (int i = 0; i < 1024; i++) {
+    float a = i * 0.2f, line = expf(-a / 1.6f), low = expf(-a / 7.5f), high = expf(-a / 30), end = smooth(200, 110, a);
+    static const float cb[3][3] = { { 165, 52, 11 }, { 205, 122, 42 }, { 235, 215, 104 } }, cr[3][3] = { { 235, 205, 92 }, { 150, 104, 34 }, { 70, 40, 12 } };
+    for (int c = 0; c < 3; c++) {
+      blue[i][c] = (cb[c][0] * line + cb[c][1] * low + cb[c][2] * high) * end;
+      red[i][c] = (cr[c][0] * line + cr[c][1] * low + cr[c][2] * high) * end;
+    }
   }
   for (int x = 0; x < on.w; x++) {
     float d = (x - sx) * s, day = (0.15f + 0.85f * expf(-d * d / 90000)) * strength, warm = expf(-d * d / 9800) * strength;
-    u32 kb = (u32)(day * 256), kr = (u32)(warm * 230);
+    int kb = day * 1024, kr = warm * 920;
     float edge = horizon_at(x + 0.5f).y, lean = (on.middle - edge) / on.radius;
     for (int y = max(0, top); y < on.h; y++) {
       float a = (edge - y - 0.5f) * lean * s;            // how high above the ground, straight up
-      u32 b, r, light;
-      if (a >= 0) {
-        float i = a * 1.25f;
-        int k = (int)i;
-        if (k >= 255) continue;
-        b = blue[k], r = red[k];
-        light = (((b & 0xFF00FF) * kb >> 8) & 0xFF00FF) | (((b & 0xFF00) * kb >> 8) & 0xFF00);
-        light = add(light, (((r & 0xFF00FF) * kr >> 8) & 0xFF00FF) | (((r & 0xFF00) * kr >> 8) & 0xFF00));
+      const i32 *b, *r;
+      int k1 = kb, k2 = kr, k = (int)(a * 5);
+      if (k >= 1023) continue;
+      float air = a * on.u + 0.5f;                       // the edge itself runs through the middle of a point
+      if (air > 0) {
+        b = blue[max(k, 0)], r = red[max(k, 0)];
+        if (air < 1) k1 = k1 * air, k2 = k2 * air;
       } else {
-        float fall = expf(a / 5.5f) * 0.8f;              // a little of it falls on the ground
+        float fall = expf(a / 5.5f) * 0.5f;              // a little of it falls on the ground
         if (fall < 0.01f) break;
-        light = add(dim(blue[3], day * fall * 0.4f), dim(red[5], warm * fall * 0.6f));
+        b = blue[16], r = red[24], k1 = kb * fall * 0.5f, k2 = kr * fall;
       }
+      u32 grain = random();                              // hides the steps between nearly equal lights
+      int lr = min((b[0] * k1 + r[0] * k2 + (grain & 1023)) >> 10, 255), lg = min((b[1] * k1 + r[1] * k2 + (grain >> 10 & 1023)) >> 10, 255);
+      int lb = min((b[2] * k1 + r[2] * k2 + (grain >> 20 & 1023)) >> 10, 255);
       u32 *p = &sky.px[y * on.w + x];
-      *p = add(*p, light);
+      *p = add(*p, RGB(lr, lg, lb));
     }
   }
   struct point p = horizon_at(sx);
