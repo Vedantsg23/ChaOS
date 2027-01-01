@@ -23,7 +23,7 @@ int main(void) {
   struct message *m = (void *)box;
   for (;;) {
     if (next_message(m, sizeof box, FOREVER) < 0) continue;
-    if (m->type == MSG_TOLD) for (volatile int i = 0;; i++) ;      // somebody wants to see what happens if a helper hangs
+    if (m->type == MSG_TOLD) for (volatile u32 i = 0;; i++) ;      // somebody wants to see what happens if a helper hangs
     struct answer *a = (void *)out;
     memset(a, 0, sizeof *a);
     if (m->type == ASK_LINE) {

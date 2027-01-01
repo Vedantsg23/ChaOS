@@ -102,7 +102,7 @@ view.addEventListener("pointerdown", (e) => {
   down = true;
   machine.point(e.clientX / innerWidth, e.clientY / innerHeight, false);
   machine.point(e.clientX / innerWidth, e.clientY / innerHeight, true);
-  if (!touch) view.focus({ preventScroll: true });
+  if (!touch) hidden.focus({ preventScroll: true });
 });
 view.addEventListener("pointermove", (e) => {
   if (!in_front()) {
@@ -120,8 +120,8 @@ view.addEventListener("pointerup", release);
 view.addEventListener("pointercancel", release);
 
 addEventListener("keydown", (e) => {
-  if (!in_front() || e.target === hidden) return;
-  if (e.key === "Tab" || (e.target as HTMLElement).closest?.("button, a") && (e.key === "Enter" || e.key === " ")) return;
+  if (!in_front() || e.isComposing || e.key === "Process" || e.key === "Unidentified") return; // those arrive as text, below
+  if (e.key === "Tab" || ((e.target as HTMLElement).closest?.("button, a") && (e.key === "Enter" || e.key === " "))) return;
   machine.stop_writing();
   if (machine.key(e)) e.preventDefault();
 });
@@ -133,8 +133,10 @@ $("#keyboard").addEventListener("click", () => {
 });
 const filler = "  ";
 hidden.value = filler;
-hidden.addEventListener("input", () => {
+hidden.addEventListener("input", (e) => {
+  if ((e as InputEvent).isComposing) return; // it isn't a finished letter yet
   const v = hidden.value;
+  machine.stop_writing();
   let same = 0;
   while (same < v.length && same < filler.length && v[same] === filler[same]) same++;
   for (let i = same; i < filler.length; i++) machine.letter("\b");
@@ -142,6 +144,7 @@ hidden.addEventListener("input", () => {
   hidden.value = filler;
   hidden.setSelectionRange(filler.length, filler.length);
 });
+hidden.addEventListener("compositionend", () => hidden.dispatchEvent(new Event("input")));
 hidden.addEventListener("blur", () => (hidden.style.pointerEvents = "none"));
 
 // ---- the plug
@@ -390,7 +393,12 @@ $("#erase").addEventListener("click", async (e) => {
 let light = 1, lit = 1;
 function draw(ms: number) {
   requestAnimationFrame(draw);
-  document.body.classList.toggle("story", !in_front());
+  const story = !in_front();
+  if (story !== document.body.classList.contains("story")) {
+    document.body.classList.toggle("story", story);
+    if (story) hidden.blur();
+    else if (!touch) hidden.focus({ preventScroll: true });
+  }
   const frame = machine.ready || !in_front() ? machine.screen() : null;
   if (!frame && machine.on && in_front()) return; // it's starting; leave it all the time there is
   if (scene) {
@@ -414,4 +422,5 @@ addEventListener("load", place_sections);
 void document.fonts?.ready.then(place_sections);
 void machine.start(...size_for(), new URLSearchParams(location.search).has("quick"));
 requestAnimationFrame(draw);
+if (!touch && in_front()) hidden.focus({ preventScroll: true });
 Object.assign(window, { chaos: { machine, scene, disk } });

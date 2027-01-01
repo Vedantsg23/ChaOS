@@ -1,7 +1,6 @@
 // The words and signs around the page.
 #include "ui.h"
 
-#define WITH_PHONE 0
 struct control control[16];
 int controls, hovered = -1, hue = GOLD, big = 1, rubbing, help_open, panel_old = 1;
 const char *hint_text;
@@ -42,7 +41,6 @@ void controls_place(void) {
   const struct { int what; u8 sign; const char *word, *help, *elsewhere; } top[] = {
     { PRESS_PAGES, away ? LEFT : PAGES, away ? "Back" : "Pages", "All your pages, day by day.", "Files and folders" },
     { PRESS_NEW, NEW_PAGE, on.upright ? "New" : "New page", "An empty page. The old one stays where it is.", "New file" },
-    { PRESS_PHONE, PHONE, on.upright ? "Phone" : "Send to phone", "Point your phone's camera at the pattern, and the page is on your phone.", "Share" },
     { PRESS_HELP, '?', on.upright ? "" : "Help", "These words. Press anywhere to close them.", "Help" },
   };
   for (int i = 0; i < 2; i++) {
@@ -50,13 +48,8 @@ void controls_place(void) {
     place(top[i].what, x, y, w, h, top[i].sign, top[i].word, top[i].help, top[i].elsewhere);
     x += w + gap;
   }
-  x = on.w - 20 * u;
-  for (int i = 3; i >= (away || !WITH_PHONE ? 3 : 2); i--) {
-    float w = pill_wide(s, top[i].sign, top[i].word);
-    x -= w;
-    place(top[i].what, x, y, w, h, top[i].sign, top[i].word, top[i].help, top[i].elsewhere);
-    x -= gap;
-  }
+  float help = pill_wide(s, top[2].sign, top[2].word);
+  place(top[2].what, on.w - 20 * u - help, y, help, h, top[2].sign, top[2].word, top[2].help, top[2].elsewhere);
   if (away) {
     float w = maxf(pill_wide(s, LEFT, "Older"), pill_wide(s, RIGHT, "Newer"));
     place(PRESS_OLDER, 20 * u, on.horizon - 62 * u, w, h, LEFT, "Older", "Fly back to older pages.", "Scroll up");

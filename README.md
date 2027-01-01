@@ -2,13 +2,13 @@
 
 **An operating system for people who have never used a computer.** It has its own kernel, and it starts right in your browser: **[trychaos.vercel.app](https://trychaos.vercel.app)**
 
-![A page in ChaOS: you write with warm light, the computer answers in cool light](web/public/og.png)
+![Sparks swirl around and become the word ChaOS. Then somebody writes sums and a shopping list, the answers appear by themselves, a shaky circle becomes a neat one, and pulling the sun back rewinds it all](docs/film.webp)
 
 There are no files, no folders, no windows, no icons, no double-click and no Save. You get a page and write on it, anywhere. Small helper programs read along: write `450 + 380 =` and one of them answers, write `call Anil at 5:30 pm` and another offers to ring a bell. Warm light is you, cool light is the computer.
 
 | On other computers | In ChaOS |
 | --- | --- |
-| Save | Everything is on the disk about a tenth of a second after you do it |
+| Save | Everything is on the disk less than a quarter of a second after you do it |
 | Shut down | You switch it off, whenever you like |
 | Undo | You pull the sun back, and your work goes back in time, all the way to the empty page |
 | Files and folders | Your pages float behind you, day by day. Type a word and the page that has it comes forward |
@@ -70,11 +70,12 @@ They start the real system in an emulator, type and draw, and look at what happe
 ```sh
 node tests/plug.mjs 100    # pulls the plug 100 times at random moments
 node tests/break.mjs       # crashes and hangs every program
+node tests/use.mjs         # uses everything a person can use
 python3 tests/helpers.py   # asks the helpers hundreds of questions
 python3 tests/start.py     # starts the disk image the way a PC does
 ```
 
-On 1 January 2027: 1,158 questions to the helpers without a wrong answer, every program crashed and came back, and the disk image started and found its page again.
+On 1 January 2027 the plug was pulled 100 times, 33 times in the middle of a sector. Of 2,120 letters, only those typed in the last 0.22 seconds before a cut were ever missing. There were 1,158 questions to the helpers and no wrong answers, every program crashed and came back, and the disk image started and found its page again.
 
 ## Why it's like this
 

@@ -97,7 +97,7 @@ static void bell_tick(void) {
 
 // ---- helpers
 
-static struct helper { const char *name; u32 pid; float again; } helpers[] = { { "sums", 0, 0 }, { "bell", 0, 0 }, { "calendar", 0, 0 }, { "shapes", 0, 0 } };
+static struct helper { const char *name; u32 pid; float again, heard; int owes; } helpers[] = { { .name = "sums" }, { .name = "bell" }, { .name = "calendar" }, { .name = "shapes" } };   // owes: answers
 enum { SUMS, BELLS, CALENDAR, SHAPES, HELPERS };
 static struct asked { u32 ticket; int block, at, waiting; char note[64]; int note_from; float since; } asked[12];
 static struct offer { int kind, block, at, stroke; char text[64]; u32 when; u8 *data; int size; struct area place; float since; } offers[6];
@@ -108,6 +108,12 @@ static int start_of(const struct block *b, int at) { at = min(at, b->n); while (
 
 static void offer_drop(int i) { give(offers[i].data), offers[i] = offers[--offer_count]; }
 static void offers_drop_all(void) { while (offer_count) offer_drop(0); }
+
+static int put_question(int h, u32 type, const void *q, u32 size) {
+  if (!helpers[h].pid || send(helpers[h].pid, type, q, size)) return 0;
+  if (!helpers[h].owes++) helpers[h].heard = now_s;
+  return 1;
+}
 
 // Asks about the line of writing that has letter `at` in it.
 static void ask_about(int block, int at) {
@@ -129,7 +135,7 @@ static void ask_about(int block, int at) {
   }
   *a = (struct asked){ next_ticket++, block, to, 0, "", 9, now_s };
   q->ticket = a->ticket;
-  for (int h = 0; h < SHAPES; h++) if (helpers[h].pid && !send(helpers[h].pid, ASK_LINE, q, sizeof *q + q->size)) a->waiting++;
+  for (int h = 0; h < SHAPES; h++) a->waiting += put_question(h, ASK_LINE, q, sizeof *q + q->size);
   if (!a->waiting) a->ticket = 0;
 }
 
@@ -156,6 +162,8 @@ static void answered(u32 from, const struct answer *a, u32 size) {
   if (size < sizeof *a) return;
   int who = 0;
   while (who < HELPERS && helpers[who].pid != from) who++;
+  if (who == HELPERS) return;
+  helpers[who].heard = now_s, helpers[who].owes = max(0, helpers[who].owes - 1);
   for (int i = 0; i < COUNT(asked); i++) {
     struct asked *q = &asked[i];
     if (!q->ticket || q->ticket != a->ticket) continue;
@@ -174,18 +182,25 @@ static void answered(u32 from, const struct answer *a, u32 size) {
   }
 }
 
+static void helper_gone(int i, const char *how) {
+  static char text[80];
+  helpers[i].pid = 0, helpers[i].owes = 0, helpers[i].again = now_s + 0.6f;
+  format(text, sizeof text, "The helper \"%s\" %s. A new one is coming.", helpers[i].name, how);
+  say_hint(text, 4);
+  for (int k = 0; k < COUNT(asked); k++) asked[k].ticket = 0;
+}
+
 static void helper_died(const struct died *d) {
-  for (int i = 0; i < HELPERS; i++)
-    if (helpers[i].pid == d->pid) {
-      static char text[80];
-      helpers[i].pid = 0, helpers[i].again = now_s + 0.6f;
-      format(text, sizeof text, "The helper \"%s\" fell over. A new one is coming.", helpers[i].name);
-      say_hint(text, 4);
-      for (int k = 0; k < COUNT(asked); k++) asked[k].ticket = 0;
-    }
+  for (int i = 0; i < HELPERS; i++) if (helpers[i].pid == d->pid) helper_gone(i, "fell over");
 }
 
 static void helpers_tick(void) {
+  for (int i = 0; i < HELPERS; i++)                      // one that hasn't answered for three seconds hangs
+    if (helpers[i].pid && helpers[i].owes && now_s - helpers[i].heard > 3) {
+      u32 pid = helpers[i].pid;
+      helper_gone(i, "doesn't answer");
+      ask(CALL_STOP, pid, 0, 0, 0);
+    }
   for (int i = 0; i < HELPERS; i++)
     if (!helpers[i].pid && now_s >= helpers[i].again) {
       char name[12] = "";
@@ -307,7 +322,7 @@ static void type_letter(u8 c) {
     if (!b) return;
     action = 0;
   }
-  if (letter_place(b, caret.at).y > paper.sheet->h - 100 && c == '\n') {
+  if (letter_place(b, caret.at).y + (c == '\n' ? row_of(b) : 0) > paper.sheet->h - 96) {
     say_hint("This page is full. Press \"New page\" for the next one.", 4);
     return;
   }
@@ -487,7 +502,7 @@ static void draw_end(void) {
   *a = (struct asked){ next_ticket++, -1, out.first, 1, "", 9, now_s };
   q->ticket = a->ticket, q->points = trail_count;
   memcpy(q->at, trail, trail_count * 8);
-  if (!helpers[SHAPES].pid || send(helpers[SHAPES].pid, ASK_STROKE, q, sizeof *q + trail_count * 8)) a->ticket = 0;
+  if (!put_question(SHAPES, ASK_STROKE, q, sizeof *q + trail_count * 8)) a->ticket = 0;
 }
 
 // ---- time travel
@@ -713,6 +728,8 @@ static void told(const char *line) {                     // from the website, ov
       }
       for (int k = 0; k < b->notes; k++) say("note %d at %d \"%s\"", i, b->note[k].at, b->note[k].text);
     }
+    for (int i = 0; i < offer_count; i++) say("offer at %d %d \"%s\"", (offers[i].place.x0 + offers[i].place.x1) / 2, (offers[i].place.y0 + offers[i].place.y1) / 2, offers[i].text);
+    if (ringing >= 0) say("ringing \"%s\"", bells[ringing].text);
     u32 sum = 0;
     for (int i = 0, n = on.w * on.h; i < n; i++) sum = sum * 31 + paper.ink.px[i];
     say("steps %d shown %d ink %x pages %d", paper.sheet->steps, paper.at + 1, sum, sheet_count);

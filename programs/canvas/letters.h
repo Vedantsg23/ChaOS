@@ -3,7 +3,7 @@
 #include "draw.h"
 
 // Text is plain English, one byte for each letter. A few signs sit above it.
-enum { TIMES = 128, DIVIDE, DEGREE, RUPEE, RIGHT, LEFT, TICK, ROOT, SQUARED, PAGES, NEW_PAGE, PHONE, BELL, BIN, SHAPE, HAND, LAST_SIGN };
+enum { TIMES = 128, DIVIDE, DEGREE, RUPEE, RIGHT, LEFT, TICK, ROOT, SQUARED, PAGES, NEW_PAGE, BELL, BIN };
 
 void letters_make(void);
 float letter_wide(u8 c);                                 // as a part of the letter size

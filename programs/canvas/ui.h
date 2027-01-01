@@ -10,7 +10,7 @@ extern int panel_old;                                    // the panel has to be 
 extern float now_s, pointer_x, pointer_y;
 extern int pointer_down, calm;                           // calm: no movement for its own sake
 
-enum { PRESS_NONE, PRESS_PAGES, PRESS_NEW, PRESS_PHONE, PRESS_HELP, PRESS_OLDER, PRESS_NEWER, PRESS_SMALL, PRESS_BIG, PRESS_RUB, PRESS_HUE };
+enum { PRESS_NONE, PRESS_PAGES, PRESS_NEW, PRESS_HELP, PRESS_OLDER, PRESS_NEWER, PRESS_SMALL, PRESS_BIG, PRESS_RUB, PRESS_HUE };
 struct control { struct area at; int what; u8 sign; const char *word, *help, *elsewhere; };
 extern struct control control[16];
 extern int controls, hovered;
