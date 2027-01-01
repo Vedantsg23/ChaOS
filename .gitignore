@@ -1,0 +1,6 @@
+out/
+node_modules/
+dist/
+__pycache__/
+web/public/v86.wasm
+web/public/v86-fallback.wasm

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>ChaOS, an operating system for your first computer</title>
+<meta name="description" content="A new operating system with its own kernel. You write with light, helpers answer, and nothing has to be saved. It starts right here in your browser.">
+<meta name="theme-color" content="#05070f">
+<meta property="og:title" content="ChaOS, an operating system for your first computer">
+<meta property="og:description" content="Its own kernel, no files, no windows, no Save. It starts right here in your browser.">
+<meta property="og:image" content="https://chaos-os.vercel.app/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="preload" href="./chaos-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="ChaOS, running live. Type to write, press and move to draw."></canvas>
+<textarea id="hidden" aria-hidden="true" tabindex="-1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+
+<div id="bar">
+  <button id="keyboard" type="button">Keyboard</button>
+  <a id="down" href="#what">What is this?</a>
+</div>
+
+<main>
+  <section id="top" aria-hidden="true"></section>
+
+  <section id="what" class="right">
+    <div class="card">
+      <h1>A first computer shouldn’t be chaos.</h1>
+      <p>ChaOS is a new operating system for people who have never used a computer. What you just wrote on is the real thing. It has its own kernel, and it’s running inside this page.</p>
+      <ul class="gone">
+        <li>No files</li><li>No folders</li><li>No windows</li><li>No icons</li><li>No double-click</li><li>No Save</li>
+      </ul>
+      <p>You write, anywhere. That’s all there is to learn.</p>
+      <p><a class="pill" href="#top">Go back and try it</a></p>
+    </div>
+  </section>
+
+  <section id="helpers" class="left">
+    <div class="card">
+      <h2>Write, and it helps.</h2>
+      <p>There are no apps to open. Small helper programs read along while you write. Warm light is you. Cool light is the computer.</p>
+      <div class="try" role="group" aria-label="Watch it happen on the real system">
+        <button class="pill" type="button" data-demo="sum">A sum</button>
+        <button class="pill" type="button" data-demo="list">A shopping list</button>
+        <button class="pill" type="button" data-demo="bell">A reminder</button>
+        <button class="pill" type="button" data-demo="month">A calendar</button>
+        <button class="pill" type="button" data-demo="circle">A shaky circle</button>
+      </div>
+      <p class="small">These buttons type into the running system. Nothing here is a video.</p>
+    </div>
+  </section>
+
+  <section id="plug" class="right">
+    <div class="card">
+      <h2>Pull the plug.</h2>
+      <p>Go on, in the middle of a word. Everything you do is on the disk a moment later, and what’s on the disk is never written over. So there’s no Save, and no shutting down. You just switch it off.</p>
+      <p><button class="pill strong" id="power" type="button">Pull the plug</button></p>
+      <p class="small" id="power-note" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="inside" class="left">
+    <div class="card">
+      <h2>Look inside.</h2>
+      <p>Every program has its own memory, and the kernel gives each its turn. If one falls over, the others don’t notice. Try it.</p>
+      <div class="try">
+        <button class="pill" type="button" data-break="crash sums">Crash the sums</button>
+        <button class="pill" type="button" data-break="jam bell">Hang the bell</button>
+        <button class="pill" type="button" data-break="crash canvas">Crash the screen itself</button>
+      </div>
+      <table>
+        <caption>Running now</caption>
+        <thead><tr><th scope="col">Program</th><th scope="col">Busy</th><th scope="col">Memory</th><th scope="col">Messages</th><th scope="col">Restarts</th></tr></thead>
+        <tbody id="programs"></tbody>
+      </table>
+      <p class="small" id="machine"></p>
+    </div>
+  </section>
+
+  <section id="pc" class="right">
+    <div class="card">
+      <h2>Put it on a real PC.</h2>
+      <p>The same system starts from a pen drive or in a virtual machine. It asks for 64 MB of memory and is ready in about a second.</p>
+      <p><a class="pill strong" id="download" href="./chaos.zip" download>Download ChaOS</a></p>
+      <ol>
+        <li>Unpack it. Inside is one file, chaos.img.</li>
+        <li>Try it in QEMU:<code>qemu-system-i386 -m 128 -drive file=chaos.img,format=raw</code></li>
+        <li>Or write it to an empty pen drive with Rufus or balenaEtcher, and start an older PC from it.</li>
+      </ol>
+      <p>It only ever writes to the part of a disk that carries its own mark. It leaves everything else alone.</p>
+      <p class="small">What it can’t do yet: go online, print, or use a USB mouse on PCs that don’t translate it for old systems. It starts the classic BIOS way, so newer PCs need “legacy boot” switched on.</p>
+    </div>
+  </section>
+
+  <section id="why" class="left">
+    <div class="card">
+      <h2>Why it’s like this.</h2>
+      <dl>
+        <dt>No files</dt>
+        <dd>Nearly 6 in 10 Indians aged 15 to 29 couldn’t copy or move a file in the government’s 2020-21 survey. <a href="https://www.business-standard.com/technology/tech-news/digital-india-s-two-realities-a-yawning-gap-between-tech-use-tech-skills-123051200285_1.html">Business Standard</a></dd>
+        <dt>No double-click</dt>
+        <dd>In tests, older people had more trouble with it than younger ones. <a href="https://centaur.reading.ac.uk/1118/1/sse_nic_hollinworth.doc">University of Reading</a></dd>
+        <dt>No menus inside menus, no scrolling</dt>
+        <dd>People with little schooling had trouble with both. <a href="https://microsoft.com/en-us/research/wp-content/uploads/2016/10/medhi-design-june18.pdf">Microsoft Research India</a></dd>
+        <dt>Pages you can see, day by day</dt>
+        <dd>The One Laptop per Child computers did without files too, and then children couldn’t find their work again. <a href="https://lists.sugarlabs.org/archive/sugar-devel/2008-October/009031.html">Notes from Mongolia</a></dd>
+      </dl>
+      <p class="small">I haven’t watched real beginners use ChaOS yet. That’s the next test, and the most important one.</p>
+      <p class="links"><a class="pill" href="https://github.com/Vedantsg23/ChaOS">Read the code</a> <button class="pill" id="erase" type="button">Erase my pages</button></p>
+      <p class="small">What you write stays in this browser. Nothing is sent anywhere.</p>
+      <p class="small">Made by <a href="https://vedant-gadage.vercel.app">Vedant Gadage</a>, computer engineering student in Pune.</p>
+    </div>
+  </section>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
