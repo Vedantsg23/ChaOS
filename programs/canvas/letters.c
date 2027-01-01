@@ -248,6 +248,21 @@ struct point letter_point(u8 c, float to) {
   return last;
 }
 
+// Puts one more letter on the shelf, the likely ones first, so that nobody who
+// writes has to wait for a letter. Answers 0 when they're all there.
+int letter_ahead(float size, int hue) {
+  static const char likely[] = "etaoinshrdlucmfwypvbgkjqxz0123456789.,=+-ETAOINSHRDLUCMFWYPVBGKJQXZ?!'/*:()\"%";
+  static u32 at, is_for;
+  u32 want = (u32)nearest(size * 8) << 3 | hue;
+  if (want != is_for) is_for = want, at = 0;
+  for (; at < 2 * (sizeof likely - 1); at++) {
+    u32 before = kept_bytes;
+    stamp(likely[at / 2], size, hue, at & 1);
+    if (kept_bytes != before) return 1;
+  }
+  return 0;
+}
+
 struct area letter_draw(struct picture p, float x, float y, float size, u8 c, int hue) {
   int ix = down(x), half = x - ix >= 0.5f;
   const struct stamp *m = stamp(c, size, hue, half);

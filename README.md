@@ -68,14 +68,14 @@ cd web && npm install && npm run dev
 They start the real system in an emulator, type and draw, and look at what happens.
 
 ```sh
-node tests/plug.mjs 100    # pulls the plug 100 times at random moments
+node tests/plug.mjs 100    # pulls the plug 100 times, while somebody types or draws
 node tests/break.mjs       # crashes and hangs every program
 node tests/use.mjs         # uses everything a person can use
 python3 tests/helpers.py   # asks the helpers hundreds of questions
 python3 tests/start.py     # starts the disk image the way a PC does
 ```
 
-On 1 January 2027 the plug was pulled 100 times, 33 times in the middle of a sector. Of 2,120 letters, only those typed in the last 0.22 seconds before a cut were ever missing. There were 1,158 questions to the helpers and no wrong answers, every program crashed and came back, and the disk image started and found its page again.
+On 1 January 2027 the plug was pulled 100 times while somebody typed or drew, 35 times in the middle of a sector. Of 1,913 letters, only those typed in the last 0.06 seconds before a cut were ever missing, and of 20 lines only the last 0.17 seconds. There were 1,158 questions to the helpers and no wrong answers, every program crashed and came back, and the disk image started and found its page again.
 
 ## Why it's like this
 

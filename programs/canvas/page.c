@@ -376,7 +376,7 @@ static void ink_step(struct paper *p, int i, int there_already) {
   else stroke_again(p, d, s->size, s->flags, s->type == DID_RUB);
   if (p->drawn_count == p->drawn_room) p->drawn = more(p->drawn, p->drawn_count, p->drawn_room = p->drawn_room * 2 + 64, sizeof *p->drawn);
   p->drawn[p->drawn_count++] = i;
-  if (p->drawn_count % 24 == 0 && (s->flags & ENDS)) snapshot_take(p);
+  if ((s->flags & ENDS) && p->drawn_count >= 24 + (p->shots ? p->shot[p->shots - 1].drawn : 0)) snapshot_take(p);
 }
 
 static void forget_blocks(struct paper *p) {

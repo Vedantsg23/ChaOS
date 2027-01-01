@@ -475,7 +475,11 @@ static void draw_to(float x, float y) {
     pen_move(&paper, &hand, q.x, q.y, 0);
     if (!calm && chance() < 0.7f) spark_burst(x, y, 1, 90 * on.u, hue_colour[hue]);
   }
-  if (out.size > 700 || now_s - out.since > 0.35f) out_flush(0);
+  if (out.size > 700) out_flush(0);
+}
+
+static void drawing_tick(void) {                         // also while the hand rests in the middle of a line
+  if ((doing == DRAWING || doing == RUBBING) && out.size > 6 && now_s - out.since > 0.12f) out_flush(0);
 }
 
 static void draw_begin(float x, float y) {
@@ -1000,9 +1004,10 @@ int main(void) {
     u32 t = now_ms();
     float dt = minf((t - last) / 1000.0f, 0.05f);
     last = t, now_s = (t - start) / 1000.0f;
-    helpers_tick(), bell_tick();
+    drawing_tick(), helpers_tick(), bell_tick();
     draw(dt);
     show();
+    if (now_s - last_input > 0.2f) letter_ahead((big ? 44 : 27) * paper.k, hue);
 #ifdef MEASURE
     static u32 frames, sum;
     sum += now_ms() - t;

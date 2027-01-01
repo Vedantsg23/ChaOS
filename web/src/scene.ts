@@ -128,7 +128,16 @@ export class Scene {
 
     const many = 900, at = new Float32Array(many * 3);
     for (let i = 0; i < many; i++) at.set([(Math.random() - 0.5) * 46, Math.random() * 16 + FLOOR + 0.4, -6 - Math.random() * 18], i * 3);
-    this.stars = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(at, 3)), new THREE.PointsMaterial({ color: 0x9fc4ee, size: 0.035, sizeAttenuation: true, transparent: true, opacity: 0.8 }));
+    const dot = document.createElement("canvas"), g = dot.getContext("2d")!;
+    dot.width = dot.height = 32;
+    const soft = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    for (const [q, a] of [[0, 1], [0.25, 0.8], [0.5, 0.22], [1, 0]]) soft.addColorStop(q, `rgb(255 255 255 / ${a})`);
+    g.fillStyle = soft;
+    g.fillRect(0, 0, 32, 32);
+    this.stars = new THREE.Points(
+      new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(at, 3)),
+      new THREE.PointsMaterial({ map: new THREE.CanvasTexture(dot), color: 0x9fc4ee, size: 0.075, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
+    );
     this.room.add(this.stars);
 
     for (const name of ["canvas", "sums", "bell", "calendar", "shapes", "kernel", "log"]) this.add_layer(name);
@@ -248,7 +257,7 @@ export class Scene {
       this.cable.geometry.dispose();
       this.cable.geometry = new THREE.TubeGeometry(curve, 72, 0.02, 8);
     }
-    this.stars.rotation.y = time * 0.004;
+    this.stars.rotation.y = Math.sin(time * 0.03) * 0.06; // they stay behind the slab
     this.renderer.render(this.scene, this.camera);
   }
 

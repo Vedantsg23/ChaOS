@@ -3,7 +3,7 @@
 
 :root { --night: #05070f; --cool: #d3ecff; --cool-dim: #9dc0e2; --blue: #48b2ff; --warm: #ffdca0; }
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--night); color: var(--cool); scroll-behavior: smooth; }
+html { color-scheme: dark; background: var(--night); color: var(--cool); scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { font: 400 19px/1.55 ChaOS, "Trebuchet MS", sans-serif; letter-spacing: 0.01em; overflow-x: hidden; }
 
@@ -20,8 +20,8 @@ body.story #view.press { cursor: pointer; }
 body.story #bar { opacity: 0; pointer-events: none; }
 
 main { position: relative; z-index: 2; pointer-events: none; }
-section { min-height: 150vh; display: flex; align-items: center; padding: 12vh clamp(20px, 6vw, 110px); }
-#top { min-height: 100vh; }
+section { min-height: 150vh; scroll-margin-top: -25vh; display: flex; align-items: center; padding: 12vh clamp(20px, 6vw, 110px); }
+#top { min-height: 100vh; scroll-margin-top: 0; }
 section.right { justify-content: flex-end; }
 .card { width: min(440px, 100%); pointer-events: auto; display: grid; gap: 18px; }
 
@@ -55,7 +55,7 @@ dd { margin: 0; }
 
 @media (max-width: 860px) {
   body { font-size: 18px; }
-  section { min-height: 160vh; padding: 56vh 20px 12vh; align-items: flex-start; }
+  section { min-height: 160vh; scroll-margin-top: 0; padding: 56vh 20px 12vh; align-items: flex-start; }
   #top { padding: 0; }
   .card { width: 100%; background: linear-gradient(rgb(5 7 15 / 0), rgb(5 7 15 / 0.86) 60px); padding: 24px 0; }
   table { font-size: 15px; }

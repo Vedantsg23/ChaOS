@@ -9,6 +9,7 @@ void letters_make(void);
 float letter_wide(u8 c);                                 // as a part of the letter size
 float text_wide(const char *s, int n, float size);
 struct area letter_draw(struct picture p, float x, float y, float size, u8 c, int hue);
+int letter_ahead(float size, int hue);                     // makes one that will be needed, when there is time for it
 struct area text_draw(struct picture p, float x, float y, float size, const char *s, int n, int hue);
 
 float letter_way(u8 c);                                  // how far the pen travels to write it
