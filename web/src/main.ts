@@ -66,7 +66,7 @@ function pose_for(id: string): Pose {
   if (id === "top") return Scene.near();
   const wide = innerWidth > 860;
   const side = $("#" + id).classList.contains("right") ? -1 : 1;
-  if (!wide) return { x: 0, y: id === "inside" ? 1.5 : 0.95, z: id === "inside" ? -1.6 : 1.2, rx: id === "inside" ? 0.06 : -0.04, ry: side * -0.16, open: id === "inside" ? 1 : 0, plug: id === "plug" ? 1 : 0 };
+  if (!wide) return { x: 0, y: 0.95, z: 1.2, rx: -0.04, ry: side * -0.16, open: 0, plug: id === "plug" ? 1 : 0 }; // too narrow to take it apart
   // The slab gets the part of the window that the words leave free.
   const pad = Math.min(110, Math.max(20, innerWidth * 0.06)), free = innerWidth - pad - 440 - 36;
   const inside = id === "inside", tan = Math.tan((16 * Math.PI) / 180);
