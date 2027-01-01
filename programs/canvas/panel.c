@@ -135,6 +135,10 @@ static const char *const hints[] = {
   "Pull the sun back, and your work goes back in time.",
   "Nothing here has to be saved. Switch off whenever you like.",
 };
+static const char *const for_fingers[COUNT(hints)] = {      // where there is no mouse, and no keyboard until you ask for it
+  [0] = "Press Keyboard, and write anything.",
+  [2] = "Put a finger down and move. You can draw, too.",
+};
 static int hint_now = -1;
 
 void hint_done(int n) {
@@ -152,7 +156,7 @@ void hint_tick(void) {
   if (hint_now == -2 && now_s > hint_until) hint_now = -1, hint_text = NULL, hint_until = now_s + 1;
   if (hint_now != -1 || now_s < hint_until || scene != WRITING) return;
   for (int i = 0; i < COUNT(hints); i++)
-    if (!(hints_known >> i & 1)) { hint_now = i, hint_text = hints[i], hint_since = now_s; return; }
+    if (!(hints_known >> i & 1)) { hint_now = i, hint_text = fingers && for_fingers[i] ? for_fingers[i] : hints[i], hint_since = now_s; return; }
 }
 
 // ---- help: every thing on the screen says what it is

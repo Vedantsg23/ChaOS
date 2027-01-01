@@ -2,7 +2,7 @@
 // you do, asks the helpers about it, and draws the next picture.
 #include "ui.h"
 
-int scene = BEGINNING, pointer_down, calm;
+int scene = BEGINNING, pointer_down, calm, fingers;
 struct picture frame, panel;
 float now_s, pointer_x, pointer_y;
 u32 kept_until;
@@ -1007,6 +1007,7 @@ int main(void) {
   int quick = 0;
   for (const char *w = screen.words; *w; w++) {
     if (!strncmp(w, "calm=1", 6)) calm = 1;
+    if (!strncmp(w, "touch=1", 7)) fingers = 1;
     if (!strncmp(w, "quick=1", 7)) quick = 1;            // without the beginning
   }
   static struct look look;

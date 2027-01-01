@@ -9,6 +9,7 @@ extern struct picture frame, panel;                      // the next picture on 
 extern int panel_old;                                    // the panel has to be drawn again
 extern float now_s, pointer_x, pointer_y;
 extern int pointer_down, calm;                           // calm: no movement for its own sake
+extern int fingers;                                      // a screen to touch instead of a mouse
 
 enum { PRESS_NONE, PRESS_PAGES, PRESS_NEW, PRESS_HELP, PRESS_OLDER, PRESS_NEWER, PRESS_SMALL, PRESS_BIG, PRESS_RUB, PRESS_HUE };
 struct control { struct area at; int what; u8 sign; const char *word, *help, *elsewhere; };

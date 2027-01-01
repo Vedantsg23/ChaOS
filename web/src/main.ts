@@ -12,7 +12,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => ((t = Math.min(1, Math.max(0, t))), t * t * (3 - 2 * t));
 
 const disk = await Disk.open();
-const machine = new Machine(disk, calm);
+const machine = new Machine(disk, calm, touch);
 
 // ---- the picture: 3D if the browser can, flat if it can't
 

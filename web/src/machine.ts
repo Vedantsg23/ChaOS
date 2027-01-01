@@ -27,13 +27,13 @@ export class Machine {
   private typing = 0;
   private held = false;
 
-  constructor(readonly disk: Disk, private calm: boolean) {}
+  constructor(readonly disk: Disk, private calm: boolean, private touch: boolean) {}
 
   async start(width: number, height: number, quick = false) {
     this.width = width & ~7;
     this.height = height;
     this.kernel ??= await (await fetch("./chaos.elf")).arrayBuffer();
-    const words = `w=${this.width} h=${this.height} tz=${-new Date().getTimezoneOffset()} calm=${+this.calm} quick=${+quick}`;
+    const words = `w=${this.width} h=${this.height} tz=${-new Date().getTimezoneOffset()} calm=${+this.calm} touch=${+this.touch} quick=${+quick}`;
     this.ready = false;
     this.on = true;
     const vm = new V86({
