@@ -41,7 +41,7 @@ There are no files, no folders, no windows, no icons, no double-click and no Sav
 
 **No picture is stored anywhere.** The sky, the planet, the light and the sparks are worked out by the processor. The typeface is a table of pen strokes in [`letters.c`](programs/canvas/letters.c), because here letters are written with light, one stroke after the other. The swarm at the start follows the equations of Edward Lorenz, the first picture of chaos.
 
-Kernel, programs and loader together are about 210 KB. There is no library in it that I didn't write, and no Linux.
+Kernel, programs and loader together are about 220 KB. There is no library in it that I didn't write, and no Linux.
 
 ## Build it
 
